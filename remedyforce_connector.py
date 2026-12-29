@@ -39,7 +39,9 @@ class RemedyForceConnector(BaseConnector):
         super().__init__()
         return
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, body=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, body=None, method="get"
+    ):
         """Function that makes the REST call to the device,
         generic function that can be called from various action handlers
         """
@@ -55,7 +57,9 @@ class RemedyForceConnector(BaseConnector):
 
         # handle the error in case the caller specified a non-existant method
         if not request_func:
-            action_result.set_status(phantom.APP_ERROR, REMEDY_ERR_API_UNSUPPORTED_METHOD, method=method)
+            action_result.set_status(
+                phantom.APP_ERROR, REMEDY_ERR_API_UNSUPPORTED_METHOD, method=method
+            )
 
         # Make the call
         try:
@@ -68,7 +72,10 @@ class RemedyForceConnector(BaseConnector):
                 params=params,
             )  # uri parameters if any
         except Exception as e:
-            return (action_result.set_status(phantom.APP_ERROR, REMEDY_ERR_SERVER_CONNECTION, e), resp_json)
+            return (
+                action_result.set_status(phantom.APP_ERROR, REMEDY_ERR_SERVER_CONNECTION, e),
+                resp_json,
+            )
 
         # self.debug_print('REST url: {0}'.format(r.url))
 
@@ -97,7 +104,13 @@ class RemedyForceConnector(BaseConnector):
 
         details = json.dumps(resp_json).replace("{", "").replace("}", "")
 
-        return (action_result.set_status(phantom.APP_ERROR, REMEDY_ERR_FROM_SERVER.format(status=r.status_code, detail=details)), resp_json)
+        return (
+            action_result.set_status(
+                phantom.APP_ERROR,
+                REMEDY_ERR_FROM_SERVER.format(status=r.status_code, detail=details),
+            ),
+            resp_json,
+        )
 
     def _get_session_id(self):
         """This needs to be done with a SOAP request
@@ -140,9 +153,13 @@ class RemedyForceConnector(BaseConnector):
                 or parsed_server_url.username is not None
                 or parsed_server_url.password is not None
             ):
-                return self.set_status_save_progress(phantom.APP_ERROR, "Salesforce login returned an invalid server URL")
+                return self.set_status_save_progress(
+                    phantom.APP_ERROR, "Salesforce login returned an invalid server URL"
+                )
 
-            self._base_url = f"https://{parsed_server_url.netloc}/services/apexrest/BMCServiceDesk/1.0/"
+            self._base_url = (
+                f"https://{parsed_server_url.netloc}/services/apexrest/BMCServiceDesk/1.0/"
+            )
             self._headers["Authorization"] = f"Bearer {session_id}"
             return self.set_status_save_progress(phantom.APP_SUCCESS, "Retrieved SessionID")
         except:
@@ -194,7 +211,9 @@ class RemedyForceConnector(BaseConnector):
             "IncidentSource": "Source",
         }
 
-        ret_val, json_resp = self._make_rest_call(ENDPOINT_INCIDENT, action_result, body=body, method="post")
+        ret_val, json_resp = self._make_rest_call(
+            ENDPOINT_INCIDENT, action_result, body=body, method="post"
+        )
         # Something went wrong with the request
         if phantom.is_fail(ret_val):
             self.set_status(phantom.APP_ERROR)
@@ -208,7 +227,9 @@ class RemedyForceConnector(BaseConnector):
         result = self._lowercase_keys(json_resp[RESP_RESULT])
         action_result.add_data(result)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully created ticket (incident)")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully created ticket (incident)"
+        )
 
     def _update_ticket(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -216,13 +237,18 @@ class RemedyForceConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return ret_val
 
-        ActivityLog = {"Summary": param[REMEDY_JSON_SUMMARY], "Notes": param.get(REMEDY_JSON_NOTES, "")}
+        ActivityLog = {
+            "Summary": param[REMEDY_JSON_SUMMARY],
+            "Notes": param.get(REMEDY_JSON_NOTES, ""),
+        }
 
         body = {"ActivityLog": [ActivityLog]}
 
         endpoint_note = ENDPOINT_SERVICE + f"/{param[REMEDY_JSON_ID]}/clientnote"
 
-        ret_val, json_resp = self._make_rest_call(endpoint_note, action_result, body=body, method="post")
+        ret_val, json_resp = self._make_rest_call(
+            endpoint_note, action_result, body=body, method="post"
+        )
 
         # Something went wrong with the request
         if phantom.is_fail(ret_val):
@@ -237,14 +263,19 @@ class RemedyForceConnector(BaseConnector):
         result = self._lowercase_keys(json_resp[RESP_RESULT])
         action_result.add_data(result)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully added note to ticket (incident)")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully added note to ticket (incident)"
+        )
 
     def _lowercase_keys(self, x):
         """Convert from CamelCase to snake_case"""
         if isinstance(x, list):
             return [self._lowercase_keys(v) for v in x]
         elif isinstance(x, dict):
-            return dict((re.sub("(?!^)([A-Z]+)", r"_\1", k).lower(), self._lowercase_keys(v)) for k, v in x.items())
+            return dict(
+                (re.sub("(?!^)([A-Z]+)", r"_\1", k).lower(), self._lowercase_keys(v))
+                for k, v in x.items()
+            )
         else:
             return x
 
