@@ -25,7 +25,7 @@ import simplejson as json
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from remedyforce_consts import *
+import remedyforce_consts as consts
 
 
 class RemedyForceConnector(BaseConnector):
@@ -58,7 +58,7 @@ class RemedyForceConnector(BaseConnector):
         # handle the error in case the caller specified a non-existant method
         if not request_func:
             action_result.set_status(
-                phantom.APP_ERROR, REMEDY_ERR_API_UNSUPPORTED_METHOD, method=method
+                phantom.APP_ERROR, consts.REMEDY_ERR_API_UNSUPPORTED_METHOD, method=method
             )
 
         # Make the call
@@ -73,7 +73,7 @@ class RemedyForceConnector(BaseConnector):
             )  # uri parameters if any
         except Exception as e:
             return (
-                action_result.set_status(phantom.APP_ERROR, REMEDY_ERR_SERVER_CONNECTION, e),
+                action_result.set_status(phantom.APP_ERROR, consts.REMEDY_ERR_SERVER_CONNECTION, e),
                 resp_json,
             )
 
@@ -85,7 +85,7 @@ class RemedyForceConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             # r.text is guaranteed to be NON None, it will be empty, but not None
-            msg_string = REMEDY_ERR_JSON_PARSE.format(raw_text=r.text)
+            msg_string = consts.REMEDY_ERR_JSON_PARSE.format(raw_text=r.text)
             return (action_result.set_status(phantom.APP_ERROR, msg_string, e), resp_json)
 
         # Handle any special HTTP error codes here, many devices return an HTTP error code like 204.
@@ -107,7 +107,7 @@ class RemedyForceConnector(BaseConnector):
         return (
             action_result.set_status(
                 phantom.APP_ERROR,
-                REMEDY_ERR_FROM_SERVER.format(status=r.status_code, detail=details),
+                consts.REMEDY_ERR_FROM_SERVER.format(status=r.status_code, detail=details),
             ),
             resp_json,
         )
@@ -119,9 +119,9 @@ class RemedyForceConnector(BaseConnector):
         """
 
         config = self.get_config()
-        username = config[REMEDY_JSON_USERNAME]
-        password = config[REMEDY_JSON_PASSWORD]
-        body = REMEDY_LOGIN_XML.format(username, password)
+        username = config[consts.REMEDY_JSON_USERNAME]
+        password = config[consts.REMEDY_JSON_PASSWORD]
+        body = consts.REMEDY_LOGIN_XML.format(username, password)
 
         # headers and url needed for login request
         # If you are integrating with the Salesforce Production organization,
@@ -139,7 +139,9 @@ class RemedyForceConnector(BaseConnector):
 
         # Thankfully this is the only SOAP request we need to make
         try:
-            r = requests.post(url, data=body, headers=headers, timeout=REMEDY_DEFAULT_TIMEOUT)
+            r = requests.post(
+                url, data=body, headers=headers, timeout=consts.REMEDY_DEFAULT_TIMEOUT
+            )
         except Exception as e:
             return self.set_status_save_progress(phantom.APP_ERROR, str(e))
 
@@ -178,11 +180,11 @@ class RemedyForceConnector(BaseConnector):
             return self.set_status(phantom.APP_ERROR)
 
         # Get version to confirm that connections works
-        ret_val, json_resp = self._make_rest_call(ENDPOINT_VERSION, action_result)
-        if not phantom.is_fail(ret_val) and json_resp[RESP_SUCCESS]:
+        ret_val, json_resp = self._make_rest_call(consts.ENDPOINT_VERSION, action_result)
+        if not phantom.is_fail(ret_val) and json_resp[consts.RESP_SUCCESS]:
             # We need to conver the result string to proper json
-            result = json.loads(json_resp[RESP_RESULT])
-            self.save_progress("RemedyForce version {}", result[RESP_VERSION])
+            result = json.loads(json_resp[consts.RESP_RESULT])
+            self.save_progress("RemedyForce version {}", result[consts.RESP_VERSION])
             return ret_val
 
         return self.set_status(phantom.APP_ERROR)
@@ -204,7 +206,7 @@ class RemedyForceConnector(BaseConnector):
             return ret_val
 
         body = {
-            "Description": param[REMEDY_JSON_DESCRIPTION],
+            "Description": param[consts.REMEDY_JSON_DESCRIPTION],
             "OpenDateTime": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
             "DueDateTime": "",
             "ClientId": "",
@@ -212,7 +214,7 @@ class RemedyForceConnector(BaseConnector):
         }
 
         ret_val, json_resp = self._make_rest_call(
-            ENDPOINT_INCIDENT, action_result, body=body, method="post"
+            consts.ENDPOINT_INCIDENT, action_result, body=body, method="post"
         )
         # Something went wrong with the request
         if phantom.is_fail(ret_val):
@@ -220,11 +222,11 @@ class RemedyForceConnector(BaseConnector):
             return action_result.get_status()
 
         # Some failure is indicated in the response
-        if not json_resp[RESP_SUCCESS]:
+        if not json_resp[consts.RESP_SUCCESS]:
             self.set_status(phantom.APP_ERROR)
-            return action_result.set_status(phantom.APP_ERROR, json_resp[RESP_MESSAGE])
+            return action_result.set_status(phantom.APP_ERROR, json_resp[consts.RESP_MESSAGE])
 
-        result = self._lowercase_keys(json_resp[RESP_RESULT])
+        result = self._lowercase_keys(json_resp[consts.RESP_RESULT])
         action_result.add_data(result)
 
         return action_result.set_status(
@@ -238,13 +240,13 @@ class RemedyForceConnector(BaseConnector):
             return ret_val
 
         ActivityLog = {
-            "Summary": param[REMEDY_JSON_SUMMARY],
-            "Notes": param.get(REMEDY_JSON_NOTES, ""),
+            "Summary": param[consts.REMEDY_JSON_SUMMARY],
+            "Notes": param.get(consts.REMEDY_JSON_NOTES, ""),
         }
 
         body = {"ActivityLog": [ActivityLog]}
 
-        endpoint_note = ENDPOINT_SERVICE + f"/{param[REMEDY_JSON_ID]}/clientnote"
+        endpoint_note = consts.ENDPOINT_SERVICE + f"/{param[consts.REMEDY_JSON_ID]}/clientnote"
 
         ret_val, json_resp = self._make_rest_call(
             endpoint_note, action_result, body=body, method="post"
@@ -256,11 +258,11 @@ class RemedyForceConnector(BaseConnector):
             return action_result.get_status()
 
         # Some failure is indicated in the response
-        if not json_resp[RESP_SUCCESS]:
+        if not json_resp[consts.RESP_SUCCESS]:
             self.set_status(phantom.APP_ERROR)
-            return action_result.set_status(phantom.APP_ERROR, json_resp[RESP_MESSAGE])
+            return action_result.set_status(phantom.APP_ERROR, json_resp[consts.RESP_MESSAGE])
 
-        result = self._lowercase_keys(json_resp[RESP_RESULT])
+        result = self._lowercase_keys(json_resp[consts.RESP_RESULT])
         action_result.add_data(result)
 
         return action_result.set_status(
