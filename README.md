@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.1.0 <br>
 Product Vendor: BMC Software <br>
 Product Name: RemedyForce <br>
-Minimum Product Version: 4.9.39220
+Minimum Product Version: 7.0.0
 
 This app allows ticket management on RemedyForce by implementing generic actions
 
