@@ -1,7 +1,7 @@
 # RemedyForce
 
 Publisher: Splunk <br>
-Connector Version: 2.1.0 <br>
+Connector Version: 2.1.1 <br>
 Product Vendor: BMC Software <br>
 Product Name: RemedyForce <br>
 Minimum Product Version: 7.0.0
