@@ -1,4 +1,4 @@
-# File: remedyforce_connector.py
+# This source file is remedyforce_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -67,8 +67,7 @@ class RemedyForceConnector(BaseConnector):
                 self._base_url + endpoint,
                 json=body,
                 headers=headers,
-                # auth=(self._username, self._key), # Don't need to authenticate in this manner
-                # verify=config[phantom.APP_JSON_VERIFY],
+                # The headers already carry authentication.
                 params=params,
             )  # uri parameters if any
         except Exception as e:
@@ -76,8 +75,6 @@ class RemedyForceConnector(BaseConnector):
                 action_result.set_status(phantom.APP_ERROR, consts.REMEDY_ERR_SERVER_CONNECTION, e),
                 resp_json,
             )
-
-        # self.debug_print('REST url: {0}'.format(r.url))
 
         # Try a json parse, since most REST API's give back the data in json,
         # if the device does not return JSONs, then need to implement parsing them some other manner
@@ -88,11 +85,8 @@ class RemedyForceConnector(BaseConnector):
             msg_string = consts.REMEDY_ERR_JSON_PARSE.format(raw_text=r.text)
             return (action_result.set_status(phantom.APP_ERROR, msg_string, e), resp_json)
 
-        # Handle any special HTTP error codes here, many devices return an HTTP error code like 204.
-        # The requests module treats these as error,
-        # so handle them here before anything else, uncomment the following lines in such cases
-        # if (r.status_code == 201):
-        #     return (phantom.APP_SUCCESS, resp_json)
+        # Handle API-specific status codes here before generic response processing.
+        # For example, check whether an empty 204 response should be treated as success.
 
         # Handle/process any errors that we get back from the device
         if 200 <= r.status_code <= 399:

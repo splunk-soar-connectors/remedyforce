@@ -1,4 +1,4 @@
-# File: remedyforce_consts.py
+# This source file is remedyforce_consts.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -35,9 +35,8 @@ RESP_MESSAGE = "ErrorMessage"
 RESP_RESULT = "Result"
 RESP_VERSION = "Version"
 
-# Login XML to use which is needed to retrieve valid SessionID
-# Note that the username and password fields need added in using
-#  string.format(username, password)
+# Use this XML to retrieve a valid session ID.
+# Fill in the username and password with the template's format method.
 REMEDY_LOGIN_XML = """\
 <?xml version="1.0" encoding="utf-8" ?>
 <env:Envelope xmlns:xsd="http://www.w3.org/2001/XMLSchema"
