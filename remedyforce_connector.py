@@ -164,7 +164,7 @@ class RemedyForceConnector(BaseConnector):
             )
             self._headers["Authorization"] = f"Bearer {session_id}"
             return self.set_status_save_progress(phantom.APP_SUCCESS, "Retrieved SessionID")
-        except:
+        except BaseException:
             try:  # Invalid Credentials
                 fs = re.search("<faultstring>(.*)</faultstring>", r.text).groups()[0]
                 return self.set_status_save_progress(phantom.APP_ERROR, fs)
